@@ -1,7 +1,7 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.19";
-const APP_UPDATED = "2026-11-17 JST";
+const APP_VERSION = "v0.2.20";
+const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
 const $ = id => document.getElementById(id);
@@ -49,6 +49,10 @@ const manualExact = new Map([
   ["範囲内のパッシブはカルグールに支配される", "Passives in radius are Conquered by the Kalguur"],
   ["範囲内のパッシブはアビサルに征服される", "Passives affected are Conquered by the Abyssal"],
   ["範囲内のパッシブはアビサルに支配される", "Passives affected are Conquered by the Abyssal"]
+  , ["菌糸核", "Mycelium Core"]
+  , ["菌糸の核", "Mycelium Core"]
+  , ["ほつれたスレッド", "Frayed Thread"]
+  , ["フレイドスレッド", "Frayed Thread"]
 ]);
 const fixed = new Map([
   ["アイテムクラス", "Item Class"], ["レアリティ", "Rarity"],
@@ -408,6 +412,8 @@ function convertLine(line, options = {}) {
 
   const manualTranslation = manualExact.get(clean);
   if (manualTranslation) return { text: `${manualTranslation}${tag ? ` ${tag}` : ""}`, converted: true, kind: "known" };
+  const timelessSeed = translateTimelessSeed(clean);
+  if (timelessSeed) return { text: timelessSeed, converted: true, kind: "mod" };
   const directRule = translateByRule(clean);
   if (/(?:により|によって|に)サポートされる$/.test(clean) && directRule && !containsJapanese(directRule) && !/\b[Ll]evel\s+\d\s+\d/.test(directRule)) {
     return { text: `${directRule}${tag ? ` ${tag}` : ""}`, converted: true, kind: "mod" };
@@ -488,6 +494,14 @@ function convertLine(line, options = {}) {
 
   if (![...clean].some(c => /[ぁ-んァ-ヶ一-龯]/.test(c))) return { text: clean, converted: true, kind: "raw" };
   return { text: clean, converted: false, kind: "unknown", source: original };
+}
+
+function translateTimelessSeed(line) {
+  const clean = line.trim().replace(/\s*[-—]\s*(?:プレフィックス|サフィックス|スケールできない値)\s*$/, "");
+  const match = clean.match(/^(シバクア|カルイ|マラケス|テンプラー|エターナル帝国|カルグール|アビサル)\(\.\.\.\)の名において捧げられた(.+?)体の生贄の血に浴した$/);
+  if (!match) return "";
+  const faction = { "シバクア": "Xibaqua", "カルイ": "Karui", "マラケス": "Maraketh", "テンプラー": "Templar", "エターナル帝国": "Eternal Empire", "カルグール": "Kalguur", "アビサル": "Abyssal" }[match[1]];
+  return `Bathed in the blood of ${match[2]} sacrificed in the name of ${faction}`;
 }
 
 function isNarrativeLine(line) {
@@ -595,6 +609,12 @@ function convert(text) {
         }
       }
       let matched = false;
+      const abbreviatedSeed = translateTimelessSeed(lines[i]);
+      if (abbreviatedSeed) {
+        results.push({ text: abbreviatedSeed, converted: true, kind: "mod", source: lines[i] });
+        seenMod = true;
+        continue;
+      }
       for (const [jp, en] of multilineExact) {
         const lineCount = jp.split("\n").length;
         if (lines.slice(i, i + lineCount).map(line => normalizeClusterLine(line, isClusterBlock)).join("\n") !== jp) continue;
