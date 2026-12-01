@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.23";
+const APP_VERSION = "v0.2.24";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -846,7 +846,9 @@ if (typeof document !== "undefined") {
     const report = $("feedback-buffer");
     report.value = buildFeedbackBody(lastResult, $("input").value, navigator.userAgent);
     if ($("report-output")) $("report-output").value = report.value;
-    const formTab = window.open("about:blank", "_blank");
+    // Open the actual form during the user gesture. Navigating a placeholder
+    // after awaiting clipboard access can be blocked by popup policies.
+    const formTab = window.open(FEEDBACK_FORM_URL, "_blank");
     const copied = await copyField(report, "未変換レポートをコピーしました。Googleフォームの「報告内容」へ貼り付けてください");
     if (!copied) {
       if ($("report-panel")) {
@@ -862,7 +864,6 @@ if (typeof document !== "undefined") {
       return;
     }
     formTab.opener = null;
-    formTab.location.href = FEEDBACK_FORM_URL;
   });
   $("paste").addEventListener("click", async () => {
     try {
