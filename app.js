@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.26";
+const APP_VERSION = "v0.2.27";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -419,6 +419,8 @@ function convertLine(line, options = {}) {
   if (timelessSeed) return { text: timelessSeed, converted: true, kind: "mod" };
   const timelessAkhara = translateTimelessAkhara(clean);
   if (timelessAkhara) return { text: timelessAkhara, converted: true, kind: "mod" };
+  const timelessFaith = translateTimelessFaith(clean);
+  if (timelessFaith) return { text: timelessFaith, converted: true, kind: "mod" };
   const directRule = translateByRule(clean);
   if (/(?:により|によって|に)サポートされる$/.test(clean) && directRule && !containsJapanese(directRule) && !/\b[Ll]evel\s+\d\s+\d/.test(directRule)) {
     return { text: `${directRule}${tag ? ` ${tag}` : ""}`, converted: true, kind: "mod" };
@@ -514,6 +516,13 @@ function translateTimelessAkhara(line) {
   if (!match) return "";
   const name = { "バルバラ": "Balbala", "アセナス": "Asenath", "デシュレット": "Deshret", "ナシマ": "Nasima" }[match[1]];
   return `Denoted service of ${match[2]} dekhara in the akhara of ${name}`;
+}
+
+function translateTimelessFaith(line) {
+  const match = line.trim().replace(/[\u200b\u200c\u200d]/g, "").match(/^(?:ハイテンプラー)?(マクサリウス|ドミナス|アヴァリウス|ヴェナリウス)\(\s*(?:\.\.\.|…|︙)\s*\)が改宗させた(.+?)人の新しい信者の栄光のために彫られた[。.]?$/);
+  if (!match) return "";
+  const name = { "マクサリウス": "Maxarius", "ドミナス": "Dominus", "アヴァリウス": "Avarius", "ヴェナリウス": "Venarius" }[match[1]];
+  return `Carved to glorify ${match[2]} new faithful converted by High Templar ${name}`;
 }
 
 function isNarrativeLine(line) {
@@ -630,6 +639,12 @@ function convert(text) {
       const abbreviatedAkhara = translateTimelessAkhara(lines[i]);
       if (abbreviatedAkhara) {
         results.push({ text: abbreviatedAkhara, converted: true, kind: "mod", source: lines[i] });
+        seenMod = true;
+        continue;
+      }
+      const abbreviatedFaith = translateTimelessFaith(lines[i]);
+      if (abbreviatedFaith) {
+        results.push({ text: abbreviatedFaith, converted: true, kind: "mod", source: lines[i] });
         seenMod = true;
         continue;
       }
