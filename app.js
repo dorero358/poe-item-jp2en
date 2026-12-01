@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.22";
+const APP_VERSION = "v0.2.23";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -53,6 +53,8 @@ const manualExact = new Map([
   , ["菌糸の核", "Mycelium Core"]
   , ["ほつれたスレッド", "Frayed Thread"]
   , ["フレイドスレッド", "Frayed Thread"]
+  , ["メモリースレッド", "Memory Traces"]
+  , ["メモリートレース", "Memory Traces"]
 ]);
 const fixed = new Map([
   ["アイテムクラス", "Item Class"], ["レアリティ", "Rarity"],
