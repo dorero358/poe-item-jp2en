@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.25";
+const APP_VERSION = "v0.2.26";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -510,7 +510,7 @@ function translateTimelessSeed(line) {
 }
 
 function translateTimelessAkhara(line) {
-  const match = line.trim().match(/^(バルバラ|アセナス|デシュレット|ナシマ)\(\.\.\.\)とのアカーラにより(.+?)人のデカーラの奉仕を示した$/);
+  const match = line.trim().replace(/[\u200b\u200c\u200d]/g, "").match(/^(バルバラ|アセナス|デシュレット|ナシマ)\(\s*(?:\.\.\.|…|︙)\s*\)とのアカーラにより(.+?)人のデカーラの奉仕を示した[。.]?$/);
   if (!match) return "";
   const name = { "バルバラ": "Balbala", "アセナス": "Asenath", "デシュレット": "Deshret", "ナシマ": "Nasima" }[match[1]];
   return `Denoted service of ${match[2]} dekhara in the akhara of ${name}`;
