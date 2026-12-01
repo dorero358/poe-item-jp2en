@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.28";
+const APP_VERSION = "v0.2.29";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -507,9 +507,9 @@ function convertLine(line, options = {}) {
 
 function translateTimelessSeed(line) {
   const clean = line.trim().replace(/\s*[-—]\s*(?:プレフィックス|サフィックス|スケールできない値)\s*$/, "");
-  const match = clean.match(/^(シバクア|カルイ|マラケス|テンプラー|エターナル帝国|カルグール|アビサル)\(\.\.\.\)の名において捧げられた(.+?)体の生贄の血に浴した$/);
+  const match = clean.replace(/[\u200b\u200c\u200d]/g, "").match(/^(シバクア|カルイ|マラケス|テンプラー|エターナル帝国|カルグール|アビサル|ドリヤニ|アフアナ|ゼルフィ)\(\s*(?:\.\.\.|…|︙)\s*\)の名において捧げられた(.+?)体の生贄の血に浴した[。.]?$/);
   if (!match) return "";
-  const faction = { "シバクア": "Xibaqua", "カルイ": "Karui", "マラケス": "Maraketh", "テンプラー": "Templar", "エターナル帝国": "Eternal Empire", "カルグール": "Kalguur", "アビサル": "Abyssal" }[match[1]];
+  const faction = { "シバクア": "Xibaqua", "カルイ": "Karui", "マラケス": "Maraketh", "テンプラー": "Templar", "エターナル帝国": "Eternal Empire", "カルグール": "Kalguur", "アビサル": "Abyssal", "ドリヤニ": "Doryani", "アフアナ": "Ahuana", "ゼルフィ": "Zerphi" }[match[1]];
   return `Bathed in the blood of ${match[2]} sacrificed in the name of ${faction}`;
 }
 
