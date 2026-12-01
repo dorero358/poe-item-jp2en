@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.21";
+const APP_VERSION = "v0.2.22";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -471,7 +471,7 @@ function convertLine(line, options = {}) {
     const value = clean.slice(colon + 1).trim();
     if (key === "アイテムクラス") return { text: `Item Class: ${dictionary.classes[value] || value}`, converted: true, kind: "header" };
     if (key === "レアリティ") return { text: `Rarity: ${dictionary.rarities[value] || value}`, converted: true, kind: "header" };
-    const catalyst = key.match(/^品質 \((.+)\)$/);
+    const catalyst = key.match(/^品質\s*\((.+)\)$/);
     if (catalyst && catalystQualities.has(catalyst[1])) {
       return { text: `Quality (${catalystQualities.get(catalyst[1])}): ${value}`, converted: true, kind: "property" };
     }
