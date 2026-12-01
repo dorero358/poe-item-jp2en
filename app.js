@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.24";
+const APP_VERSION = "v0.2.25";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -417,6 +417,8 @@ function convertLine(line, options = {}) {
   if (manualTranslation) return { text: `${manualTranslation}${tag ? ` ${tag}` : ""}`, converted: true, kind: "known" };
   const timelessSeed = translateTimelessSeed(clean);
   if (timelessSeed) return { text: timelessSeed, converted: true, kind: "mod" };
+  const timelessAkhara = translateTimelessAkhara(clean);
+  if (timelessAkhara) return { text: timelessAkhara, converted: true, kind: "mod" };
   const directRule = translateByRule(clean);
   if (/(?:により|によって|に)サポートされる$/.test(clean) && directRule && !containsJapanese(directRule) && !/\b[Ll]evel\s+\d\s+\d/.test(directRule)) {
     return { text: `${directRule}${tag ? ` ${tag}` : ""}`, converted: true, kind: "mod" };
@@ -505,6 +507,13 @@ function translateTimelessSeed(line) {
   if (!match) return "";
   const faction = { "シバクア": "Xibaqua", "カルイ": "Karui", "マラケス": "Maraketh", "テンプラー": "Templar", "エターナル帝国": "Eternal Empire", "カルグール": "Kalguur", "アビサル": "Abyssal" }[match[1]];
   return `Bathed in the blood of ${match[2]} sacrificed in the name of ${faction}`;
+}
+
+function translateTimelessAkhara(line) {
+  const match = line.trim().match(/^(バルバラ|アセナス|デシュレット|ナシマ)\(\.\.\.\)とのアカーラにより(.+?)人のデカーラの奉仕を示した$/);
+  if (!match) return "";
+  const name = { "バルバラ": "Balbala", "アセナス": "Asenath", "デシュレット": "Deshret", "ナシマ": "Nasima" }[match[1]];
+  return `Denoted service of ${match[2]} dekhara in the akhara of ${name}`;
 }
 
 function isNarrativeLine(line) {
@@ -615,6 +624,12 @@ function convert(text) {
       const abbreviatedSeed = translateTimelessSeed(lines[i]);
       if (abbreviatedSeed) {
         results.push({ text: abbreviatedSeed, converted: true, kind: "mod", source: lines[i] });
+        seenMod = true;
+        continue;
+      }
+      const abbreviatedAkhara = translateTimelessAkhara(lines[i]);
+      if (abbreviatedAkhara) {
+        results.push({ text: abbreviatedAkhara, converted: true, kind: "mod", source: lines[i] });
         seenMod = true;
         continue;
       }
