@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.20";
+const APP_VERSION = "v0.2.21";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -77,6 +77,7 @@ const foilColors = new Map([
   ["夕焼け", "Sunset"], ["紺碧", "Cobalt"], ["緑青", "Verdant"]
 ]);
 const catalystQualities = new Map([
+  ["プレフィックスモッド", "Prefix Modifiers"], ["サフィックスモッド", "Suffix Modifiers"],
   ["アタックモッド", "Attack Modifiers"], ["スピードモッド", "Speed Modifiers"],
   ["ライフ・マナモッド", "Life and Mana Modifiers"], ["キャスターモッド", "Caster Modifiers"],
   ["能力値モッド", "Attribute Modifiers"], ["物理・混沌ダメージモッド", "Physical and Chaos Damage Modifiers"],
