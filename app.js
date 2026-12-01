@@ -1,6 +1,6 @@
 let dictionary;
 
-const APP_VERSION = "v0.2.27";
+const APP_VERSION = "v0.2.28";
 const APP_UPDATED = "2026-12-01 JST";
 const FEEDBACK_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_Wf7xyJxhqLbTyvIlucRngoe0-Gw0RbG01AKqnJd3Vz259g/viewform";
 
@@ -421,6 +421,8 @@ function convertLine(line, options = {}) {
   if (timelessAkhara) return { text: timelessAkhara, converted: true, kind: "mod" };
   const timelessFaith = translateTimelessFaith(clean);
   if (timelessFaith) return { text: timelessFaith, converted: true, kind: "mod" };
+  const timelessWarriors = translateTimelessWarriors(clean);
+  if (timelessWarriors) return { text: timelessWarriors, converted: true, kind: "mod" };
   const directRule = translateByRule(clean);
   if (/(?:により|によって|に)サポートされる$/.test(clean) && directRule && !containsJapanese(directRule) && !/\b[Ll]evel\s+\d\s+\d/.test(directRule)) {
     return { text: `${directRule}${tag ? ` ${tag}` : ""}`, converted: true, kind: "mod" };
@@ -523,6 +525,13 @@ function translateTimelessFaith(line) {
   if (!match) return "";
   const name = { "マクサリウス": "Maxarius", "ドミナス": "Dominus", "アヴァリウス": "Avarius", "ヴェナリウス": "Venarius" }[match[1]];
   return `Carved to glorify ${match[2]} new faithful converted by High Templar ${name}`;
+}
+
+function translateTimelessWarriors(line) {
+  const match = line.trim().replace(/[\u200b\u200c\u200d]/g, "").match(/^(カオム|ラキアタ|アコヤ|キロアヴァ)\(\s*(?:\.\.\.|…|︙)\s*\)配下の(.+?)体の戦士を指揮した[。.]?$/);
+  if (!match) return "";
+  const name = { "カオム": "Kaom", "ラキアタ": "Rakiata", "アコヤ": "Akoya", "キロアヴァ": "Kiloava" }[match[1]];
+  return `Commanded leadership over ${match[2]} warriors under ${name}`;
 }
 
 function isNarrativeLine(line) {
@@ -645,6 +654,12 @@ function convert(text) {
       const abbreviatedFaith = translateTimelessFaith(lines[i]);
       if (abbreviatedFaith) {
         results.push({ text: abbreviatedFaith, converted: true, kind: "mod", source: lines[i] });
+        seenMod = true;
+        continue;
+      }
+      const abbreviatedWarriors = translateTimelessWarriors(lines[i]);
+      if (abbreviatedWarriors) {
+        results.push({ text: abbreviatedWarriors, converted: true, kind: "mod", source: lines[i] });
         seenMod = true;
         continue;
       }
