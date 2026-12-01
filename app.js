@@ -521,9 +521,9 @@ function translateTimelessAkhara(line) {
 }
 
 function translateTimelessFaith(line) {
-  const match = line.trim().replace(/[\u200b\u200c\u200d]/g, "").match(/^(?:ハイテンプラー)?(マクサリウス|ドミナス|アヴァリウス|ヴェナリウス)\(\s*(?:\.\.\.|…|︙)\s*\)が改宗させた(.+?)人の新しい信者の栄光のために彫られた[。.]?$/);
+  const match = line.trim().replace(/[\u200b\u200c\u200d]/g, "").match(/^(?:ハイテンプラー)?(マクサリウス|マキサリウス|ドミナス|アヴァリウス|ヴェナリウス)\(\s*(?:\.\.\.|…|︙)\s*\)が改宗させた(.+?)人の新しい信者の栄光のために彫られた[。.]?$/);
   if (!match) return "";
-  const name = { "マクサリウス": "Maxarius", "ドミナス": "Dominus", "アヴァリウス": "Avarius", "ヴェナリウス": "Venarius" }[match[1]];
+  const name = { "マクサリウス": "Maxarius", "マキサリウス": "Maxarius", "ドミナス": "Dominus", "アヴァリウス": "Avarius", "ヴェナリウス": "Venarius" }[match[1]];
   return `Carved to glorify ${match[2]} new faithful converted by High Templar ${name}`;
 }
 
